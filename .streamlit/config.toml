@@ -1,0 +1,3 @@
+[server]
+# 照片上傳上限（MB），和 Supabase 照片空間的 10MB 限制一致
+maxUploadSize = 10
