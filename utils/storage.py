@@ -23,15 +23,21 @@ SHARE_COLUMNS = ["time", "nickname", "country", "dish", "comment", "photo"]
 
 
 @st.cache_resource(show_spinner=False)
+def _connect(url: str, key: str):
+    """同一組網址＋金鑰只連線一次；金鑰換了就會重新連線。"""
+    from supabase import create_client
+
+    return create_client(url, key)
+
+
 def _client():
     """有金鑰就連線 Supabase，沒有就回傳 None（改用本機檔案）。"""
     try:
         conf = st.secrets["supabase"]
+        url, key = conf["url"].strip(), conf["key"].strip()
     except Exception:
         return None
-    from supabase import create_client
-
-    return create_client(conf["url"], conf["key"])
+    return _connect(url, key)
 
 
 def using_cloud() -> bool:
