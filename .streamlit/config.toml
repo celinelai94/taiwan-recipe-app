@@ -9,14 +9,14 @@ enableStaticServing = true
 toolbarMode = "minimal"
 
 [theme]
-# 茄芷袋配色：袋紅、袋藍、袋綠，底色用白色尼龍布面
+# 茄芷袋配色：袋紅、袋藍、袋綠，底色用米白暖色
 base = "light"
 primaryColor = "#C8262B"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F1F3EF"
-textColor = "#232323"
+backgroundColor = "#F7F3EC"
+secondaryBackgroundColor = "#EFE8DC"
+textColor = "#2E2620"
 linkColor = "#1F4E9A"
-borderColor = "#D9DCD5"
+borderColor = "#E3D9CA"
 baseRadius = "6px"
 font = "'Noto Serif TC', serif"
 headingFont = "'Noto Serif TC', serif"
