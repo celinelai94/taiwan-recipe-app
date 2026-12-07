@@ -85,6 +85,6 @@ grant select, insert on public.meetups to anon;
 grant select, insert on public.meetup_joins to anon;
 
 create policy "任何人都能看聚會" on public.meetups for select to anon using (true);
-create policy "任何人都能發起聚會" on public.meetups for insert to anon with check (event_date >= current_date);
+create policy "任何人都能發起聚會" on public.meetups for insert to anon with check (event_date >= current_date - 1);  -- 寬限一天，避免時差誤擋
 create policy "任何人都能看報名名單" on public.meetup_joins for select to anon using (true);
 create policy "任何人都能報名" on public.meetup_joins for insert to anon with check (true);
