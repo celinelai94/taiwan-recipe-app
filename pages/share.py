@@ -20,8 +20,13 @@ tab_wall, tab_post, tab_new = st.tabs(["🍱 分享牆", "✍️ 分享我的料
 
 # ---- 分享牆 ----
 with tab_wall:
-    shares = load_shares()
-    if shares.empty:
+    try:
+        shares = load_shares()
+    except Exception:
+        shares = None
+    if shares is None:
+        st.warning("分享牆暫時無法載入，請稍後再試 🙏")
+    elif shares.empty:
         st.info("還沒有人分享，當第一個吧！")
     else:
         country = st.selectbox("看哪個國家的分享？", ["全部"] + COUNTRIES)
@@ -57,10 +62,14 @@ with tab_post:
         if not nickname or not dish:
             st.warning("暱稱和料理要填喔")
         else:
-            with st.spinner("上傳中…"):
-                save_share(nickname, country, dish, comment, photo)
-            st.session_state["flash"] = "分享成功！到「分享牆」看看吧"
-            st.rerun()
+            try:
+                with st.spinner("上傳中…"):
+                    save_share(nickname, country, dish, comment, photo)
+            except Exception:
+                st.error("分享沒有成功，請稍後再試一次 🙏")
+            else:
+                st.session_state["flash"] = "分享成功！到「分享牆」看看吧"
+                st.rerun()
 
 # ---- 投稿新食譜 ----
 with tab_new:
@@ -82,15 +91,19 @@ with tab_new:
             st.warning("菜名、食材、步驟都要填喔")
         else:
             lines = lambda t: [x.strip() for x in t.splitlines() if x.strip()]
-            save_new_recipe(
-                name=name,
-                category=category,
-                difficulty=level,
-                minutes=minutes,
-                ingredients="；".join(lines(ingredients)),
-                steps="｜".join(f"{i}. {s}" for i, s in enumerate(lines(steps), 1)),
-                substitutes=subs,
-                author=author,
-            )
-            st.session_state["flash"] = "投稿成功，謝謝你！組員確認後就會加進抽籤 🙌"
-            st.rerun()
+            try:
+                save_new_recipe(
+                    name=name,
+                    category=category,
+                    difficulty=level,
+                    minutes=minutes,
+                    ingredients="；".join(lines(ingredients)),
+                    steps="｜".join(f"{i}. {s}" for i, s in enumerate(lines(steps), 1)),
+                    substitutes=subs,
+                    author=author,
+                )
+            except Exception:
+                st.error("投稿沒有成功，請稍後再試一次 🙏")
+            else:
+                st.session_state["flash"] = "投稿成功，謝謝你！組員確認後就會加進抽籤 🙌"
+                st.rerun()
