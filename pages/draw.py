@@ -5,13 +5,12 @@ import time
 
 import streamlit as st
 
-from utils.data import difficulty_label, load_recipes, ready_recipes
+from utils.data import difficulty_label, ready_recipes
 
 st.title("🎲 今天煮什麼？")
 st.caption("在國外不知道要煮什麼？抽一道台灣家常菜吧！")
 
 recipes = ready_recipes()
-all_df, source = load_recipes()
 
 # ---- 篩選條件 ----
 with st.expander("設定條件（可不填）", expanded=False):
@@ -68,6 +67,3 @@ if drawn and drawn in pool["name"].values:
     if st.button("📖 就決定是你了，看食譜怎麼煮", use_container_width=True):
         st.session_state["selected"] = drawn
         st.switch_page("pages/recipe.py")
-
-st.divider()
-st.caption(f"目前收錄 {len(recipes)} 道料理。資料來源：{source}")
