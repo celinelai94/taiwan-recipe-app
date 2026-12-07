@@ -70,4 +70,4 @@ if drawn and drawn in pool["name"].values:
     )
     if st.button("📖 就決定是你了，看食譜怎麼煮", use_container_width=True):
         st.session_state["selected"] = drawn
-        st.switch_page("pages/recipe.py")
+        st.switch_page("views/recipe.py")

@@ -78,5 +78,5 @@ with tab_cook:
         st.balloons()
         st.success("完成了！要不要拍張照分享給大家？")
         if st.button("📸 去分享我的料理"):
-            st.switch_page("pages/share.py")
+            st.switch_page("views/share.py")
 

@@ -26,9 +26,28 @@ CSS = """
 .st-key-steps [data-testid="stCheckbox"] p {display: grid; grid-template-columns: 4.2em 1fr;
                                             column-gap: 0.3em; margin: 0;}
 .st-key-steps [data-testid="stCheckbox"] p strong {white-space: nowrap;}
+/* 手機版導覽列：Streamlit 在 768px 以下會把上方導覽收進側邊欄，所以手機另外顯示一排頁面按鈕 */
+.st-key-mobile-nav {gap: 4px !important; margin-bottom: 4px; flex-wrap: nowrap !important;}
+.st-key-mobile-nav > div {width: auto !important; flex: 0 0 auto !important; min-width: 0 !important;}
+.st-key-mobile-nav a {border: 1px solid #e7dccd; border-radius: 999px; padding: 0 6px !important;
+                      background: #fffaf3; gap: 2px !important;}
+.st-key-mobile-nav a p, .st-key-mobile-nav a span {font-size: 0.78rem !important; white-space: nowrap;}
+@media (min-width: 768px) {.st-key-mobile-nav {display: none !important;}}
 </style>
 """
 
 
+PAGES = [
+    ("views/draw.py", "今天煮什麼", "🎲"),
+    ("views/recipe.py", "食譜", "📖"),
+    ("views/share.py", "料理分享", "📸"),
+    ("views/meetup.py", "揪蹭飯", "🍲"),
+]
+
+
 def apply() -> None:
+    """載入共用樣式，並在手機版頁面最上方放一排頁面按鈕。"""
     st.html(CSS)
+    with st.container(horizontal=True, key="mobile-nav"):
+        for path, label, icon in PAGES:
+            st.page_link(path, label=label, icon=icon)
