@@ -3,6 +3,7 @@
 import streamlit as st
 
 from utils.data import PHOTO_DIR, ready_recipes
+from utils.countries import COUNTRIES
 from utils.storage import load_shares, save_new_recipe, save_share, using_cloud
 
 st.title("📸 料理分享")
@@ -14,7 +15,11 @@ if not using_cloud():
 if msg := st.session_state.pop("flash", None):
     st.success(msg)
 
-COUNTRIES = ["日本", "韓國", "美國", "加拿大", "英國", "德國", "法國", "荷蘭", "澳洲", "其他"]
+
+def _known(value: str) -> bool:
+    """舊資料裡的「其他」不顯示，避免分享牆看不懂。"""
+    return bool(value) and not value.startswith("其他")
+
 
 tab_wall, tab_post, tab_new = st.tabs(["🍱 分享牆", "✍️ 分享我的料理", "➕ 投稿新食譜"])
 
@@ -29,7 +34,8 @@ with tab_wall:
     elif shares.empty:
         st.info("還沒有人分享，當第一個吧！")
     else:
-        country = st.selectbox("看哪個國家的分享？", ["全部"] + COUNTRIES)
+        posted = [c for c in COUNTRIES if c in set(shares["country"])]
+        country = st.selectbox("看哪個國家的分享？", ["全部"] + posted)
         if country != "全部":
             shares = shares[shares["country"] == country]
         for _, s in shares.iterrows():  # 新的在上面
@@ -38,7 +44,9 @@ with tab_wall:
                     st.image(s["photo"], use_container_width=True)
                 elif s["photo"] and (PHOTO_DIR / s["photo"]).exists():
                     st.image(str(PHOTO_DIR / s["photo"]), use_container_width=True)
-                st.markdown(f"**{s['dish']}**　·　{s['nickname']}（{s['country']}）")
+                title = f"**{s['dish']}**　·　" if _known(s["dish"]) else ""
+                where = f"（{s['country']}）" if _known(s["country"]) else ""
+                st.markdown(f"{title}{s['nickname']}{where}")
                 st.write(s["comment"])
                 st.caption(s["time"])
 
@@ -47,20 +55,26 @@ with tab_post:
     st.caption("🔒 分享會公開給所有人看，請用暱稱，也不要上傳有臉或個人資料的照片")
     with st.form("share-form", clear_on_submit=True):
         nickname = st.text_input("暱稱")
-        country = st.selectbox("你在哪個國家？", COUNTRIES)
+        country = st.selectbox(
+            "你在哪個國家？",
+            COUNTRIES,
+            index=None,
+            placeholder="選擇或輸入國家（英文、中文都可以搜尋）",
+        )
         dish = st.selectbox(
             "煮了哪道菜？",
-            ready_recipes()["name"].tolist() + ["其他（寫在心得裡）"],
+            ready_recipes()["name"].tolist(),
             index=None,
-            placeholder="選一道料理",
+            accept_new_options=True,  # 清單裡沒有的料理，可以直接輸入名稱
+            placeholder="選一道，或直接輸入料理名稱",
         )
         comment = st.text_area("心得", placeholder="例如：用清酒代替米酒，味道也很像！")
         photo = st.file_uploader("料理照片", type=["jpg", "jpeg", "png"])
         sent = st.form_submit_button("分享", type="primary")
 
     if sent:
-        if not nickname or not dish:
-            st.warning("暱稱和料理要填喔")
+        if not nickname or not country or not dish:
+            st.warning("暱稱、國家和料理都要填喔")
         else:
             try:
                 with st.spinner("上傳中…"):
@@ -73,7 +87,7 @@ with tab_post:
 
 # ---- 投稿新食譜 ----
 with tab_new:
-    st.caption("有私房台灣菜？投稿後組員確認，就會加進抽籤名單")
+    st.caption("有私房台灣菜？投稿經團隊確認後，就會加進抽籤名單")
     with st.form("new-recipe-form", clear_on_submit=True):
         name = st.text_input("菜名")
         c1, c2, c3 = st.columns(3)
@@ -105,5 +119,5 @@ with tab_new:
             except Exception:
                 st.error("投稿沒有成功，請稍後再試一次 🙏")
             else:
-                st.session_state["flash"] = "投稿成功，謝謝你！組員確認後就會加進抽籤 🙌"
+                st.session_state["flash"] = "投稿成功，謝謝你！經團隊確認後就會加進抽籤 🙌"
                 st.rerun()
