@@ -17,8 +17,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 PHOTO_DIR = BASE_DIR / "photos"
 LOCAL_CSV = DATA_DIR / "recipes.csv"
-SHARES_CSV = DATA_DIR / "shares.csv"
-NEW_RECIPES_CSV = DATA_DIR / "new_recipes.csv"
 
 # 組員的「食譜資料庫」Google 試算表，匯出成 CSV 的網址
 SHEET_ID = "1afcfo3_gUN2A27dtpWx3NqepVBHXBctMohztzvCbfBQ"
@@ -112,24 +110,3 @@ def get_recipe(name: str) -> pd.Series | None:
 
 def difficulty_label(level: int) -> str:
     return {1: "簡單", 2: "普通", 3: "挑戰"}.get(int(level), "簡單")
-
-
-def load_shares() -> pd.DataFrame:
-    if SHARES_CSV.exists():
-        return pd.read_csv(SHARES_CSV, dtype=str).fillna("")
-    return pd.DataFrame(columns=["time", "nickname", "country", "dish", "comment", "photo"])
-
-
-def save_share(row: dict) -> None:
-    df = pd.concat([load_shares(), pd.DataFrame([row])], ignore_index=True)
-    df.to_csv(SHARES_CSV, index=False)
-
-
-def save_new_recipe(row: dict) -> None:
-    """使用者投稿的新食譜先存在 new_recipes.csv，組員確認後再搬進正式的試算表。"""
-    old = (
-        pd.read_csv(NEW_RECIPES_CSV, dtype=str)
-        if NEW_RECIPES_CSV.exists()
-        else pd.DataFrame(columns=list(COLUMNS.keys()) + ["投稿人", "投稿時間"])
-    )
-    pd.concat([old, pd.DataFrame([row])], ignore_index=True).to_csv(NEW_RECIPES_CSV, index=False)

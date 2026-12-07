@@ -1,20 +1,14 @@
-"""功能 4：料理分享（簡化版：資料存在本機 data/shares.csv 和 photos/）"""
-
-from datetime import datetime
-from pathlib import Path
+"""功能 4：料理分享（雲端網站存到 Supabase；自己電腦測試時存在本機）"""
 
 import streamlit as st
 
-from utils.data import (
-    PHOTO_DIR,
-    load_shares,
-    ready_recipes,
-    save_new_recipe,
-    save_share,
-)
+from utils.data import PHOTO_DIR, ready_recipes
+from utils.storage import load_shares, save_new_recipe, save_share, using_cloud
 
 st.title("📸 料理分享")
 st.caption("同在國外的台灣人，看看大家今天煮了什麼")
+if not using_cloud():
+    st.caption("（本機測試模式：分享內容存在這台電腦的 data/ 和 photos/ 資料夾）")
 
 # 送出表單後會重新整理頁面，成功訊息先暫存起來，重整後再顯示
 if msg := st.session_state.pop("flash", None):
@@ -33,17 +27,19 @@ with tab_wall:
         country = st.selectbox("看哪個國家的分享？", ["全部"] + COUNTRIES)
         if country != "全部":
             shares = shares[shares["country"] == country]
-        for _, s in shares.iloc[::-1].iterrows():  # 新的在上面
+        for _, s in shares.iterrows():  # 新的在上面
             with st.container(border=True):
-                photo = PHOTO_DIR / s["photo"] if s["photo"] else None
-                if photo and photo.exists():
-                    st.image(str(photo), use_container_width=True)
+                if s["photo"].startswith("http"):
+                    st.image(s["photo"], use_container_width=True)
+                elif s["photo"] and (PHOTO_DIR / s["photo"]).exists():
+                    st.image(str(PHOTO_DIR / s["photo"]), use_container_width=True)
                 st.markdown(f"**{s['dish']}**　·　{s['nickname']}（{s['country']}）")
                 st.write(s["comment"])
                 st.caption(s["time"])
 
 # ---- 分享我的料理 ----
 with tab_post:
+    st.caption("🔒 分享會公開給所有人看，請用暱稱，也不要上傳有臉或個人資料的照片")
     with st.form("share-form", clear_on_submit=True):
         nickname = st.text_input("暱稱")
         country = st.selectbox("你在哪個國家？", COUNTRIES)
@@ -61,21 +57,8 @@ with tab_post:
         if not nickname or not dish:
             st.warning("暱稱和料理要填喔")
         else:
-            photo_name = ""
-            if photo:
-                PHOTO_DIR.mkdir(exist_ok=True)
-                photo_name = f"{datetime.now():%Y%m%d%H%M%S}{Path(photo.name).suffix.lower()}"
-                (PHOTO_DIR / photo_name).write_bytes(photo.getvalue())
-            save_share(
-                {
-                    "time": f"{datetime.now():%Y-%m-%d %H:%M}",
-                    "nickname": nickname,
-                    "country": country,
-                    "dish": dish,
-                    "comment": comment,
-                    "photo": photo_name,
-                }
-            )
+            with st.spinner("上傳中…"):
+                save_share(nickname, country, dish, comment, photo)
             st.session_state["flash"] = "分享成功！到「分享牆」看看吧"
             st.rerun()
 
@@ -100,20 +83,14 @@ with tab_new:
         else:
             lines = lambda t: [x.strip() for x in t.splitlines() if x.strip()]
             save_new_recipe(
-                {
-                    "菜名": name,
-                    "分類": category,
-                    "難度": level,
-                    "時間（分鐘）": minutes,
-                    "份量（人）": 1,
-                    "食材": "；".join(lines(ingredients)),
-                    "步驟": "｜".join(f"{i}. {s}" for i, s in enumerate(lines(steps), 1)),
-                    "替代食材": subs,
-                    "照片": "",
-                    "來源": f"使用者投稿：{author}",
-                    "投稿人": author,
-                    "投稿時間": f"{datetime.now():%Y-%m-%d %H:%M}",
-                }
+                name=name,
+                category=category,
+                difficulty=level,
+                minutes=minutes,
+                ingredients="；".join(lines(ingredients)),
+                steps="｜".join(f"{i}. {s}" for i, s in enumerate(lines(steps), 1)),
+                substitutes=subs,
+                author=author,
             )
             st.session_state["flash"] = "投稿成功，謝謝你！組員確認後就會加進抽籤 🙌"
             st.rerun()
