@@ -22,6 +22,10 @@ CSS = """
 .post-body {font-size: 1.05rem; color: inherit; line-height: 1.6; white-space: pre-wrap;
             margin-bottom: 8px;}
 .post-time {font-size: 0.8rem; color: #999;}
+/* 烹飪步驟：「步驟 N」固定一欄，說明文字在右邊一欄，換行時對齊說明欄 */
+.st-key-steps [data-testid="stCheckbox"] p {display: grid; grid-template-columns: 4.2em 1fr;
+                                            column-gap: 0.3em; margin: 0;}
+.st-key-steps [data-testid="stCheckbox"] p strong {white-space: nowrap;}
 </style>
 """
 

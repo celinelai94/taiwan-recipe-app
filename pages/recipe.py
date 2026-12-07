@@ -68,9 +68,11 @@ with tab_shop:
 with tab_cook:
     steps = r["step_list"]
     done = 0
-    for i, step in enumerate(steps, start=1):
-        if st.checkbox(f"**步驟 {i}**　{step}", key=f"step-{name}-{i}"):
-            done += 1
+    # 放進有 key 的容器，樣式（utils/style.py 的 .st-key-steps）才能讓「步驟 N」和說明分成兩欄
+    with st.container(key="steps"):
+        for i, step in enumerate(steps, start=1):
+            if st.checkbox(f"**步驟 {i}** {step}", key=f"step-{name}-{i}"):
+                done += 1
     st.progress(done / len(steps) if steps else 0, text=f"完成 {done} / {len(steps)} 步")
     if steps and done == len(steps):
         st.balloons()
