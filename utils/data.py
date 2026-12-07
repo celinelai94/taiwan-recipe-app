@@ -37,6 +37,7 @@ COLUMNS = {
     "替代食材": "substitutes",
     "照片": "photo",
     "來源": "source",
+    "照片來源": "photo_credit",
 }
 
 
@@ -66,6 +67,9 @@ def _split_substitutes(text: str) -> list[str]:
 def _clean(df: pd.DataFrame) -> pd.DataFrame:
     df = df.rename(columns=COLUMNS)
     df = df[[c for c in COLUMNS.values() if c in df.columns]].copy()
+    for col in COLUMNS.values():
+        if col not in df.columns:
+            df[col] = ""
     df = df.fillna("")
     # 只保留食材和步驟都填好的菜，還在整理中的先不放進抽籤
     df["ready"] = (df["ingredients"].astype(str).str.strip() != "") & (

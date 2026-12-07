@@ -5,7 +5,11 @@ import time
 
 import streamlit as st
 
+from utils.style import apply as apply_style
+
 from utils.data import difficulty_label, ready_recipes
+
+apply_style()
 
 st.title("🎲 今天煮什麼？")
 st.caption("在國外不知道要煮什麼？抽一道台灣家常菜吧！")

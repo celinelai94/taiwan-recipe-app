@@ -2,7 +2,11 @@
 
 import streamlit as st
 
+from utils.style import apply as apply_style
+
 from utils.data import difficulty_label, ready_recipes
+
+apply_style()
 
 st.title("📖 食譜")
 
@@ -23,8 +27,20 @@ st.markdown(
     f"<span class='tag'>{r['servings']} 人份</span>",
     unsafe_allow_html=True,
 )
+CATEGORY_ICONS = {"家常菜": "🍳", "麵飯": "🍜", "湯品": "🥣", "點心": "🥞"}
+
 if str(r["photo"]).startswith("http"):
     st.image(r["photo"], use_container_width=True)
+    # 照片來源格式：作者｜授權｜原始頁面網址（免費授權照片一定要標註）
+    credit = [x.strip() for x in str(r["photo_credit"]).split("｜")]
+    if len(credit) == 3:
+        st.caption(f"照片：{credit[0]}／{credit[1]}，取自[維基共享資源]({credit[2]})")
+else:
+    icon = CATEGORY_ICONS.get(r["category"], "🍽️")
+    st.markdown(f"<div class='photo-placeholder'>{icon}</div>", unsafe_allow_html=True)
+
+if str(r["source"]).startswith("http"):
+    st.link_button("看原始食譜 ↗", r["source"])
 
 tab_shop, tab_cook = st.tabs(["🛒 食材清單", "👩‍🍳 烹飪步驟"])
 
@@ -62,5 +78,3 @@ with tab_cook:
         if st.button("📸 去分享我的料理"):
             st.switch_page("pages/share.py")
 
-if str(r["source"]).startswith("http"):
-    st.caption(f"食譜參考來源：[{r['source'][:60]}…]({r['source']})")

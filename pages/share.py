@@ -4,9 +4,13 @@ import html
 
 import streamlit as st
 
+from utils.style import apply as apply_style
+
 from utils.data import PHOTO_DIR, ready_recipes
 from utils.countries import COUNTRIES
 from utils.storage import load_shares, save_new_recipe, save_share, using_cloud
+
+apply_style()
 
 st.title("📸 料理分享")
 st.caption("同在國外的台灣人，看看大家今天煮了什麼")

@@ -1,0 +1,30 @@
+"""全站共用樣式。每一頁開頭都呼叫 apply()，直接用網址打開某一頁時樣式才不會漏掉。"""
+
+import streamlit as st
+
+CSS = """
+<style>
+.dish-card {border: 1px solid #e7dccd; border-radius: 16px; padding: 22px 24px;
+            background: #fffaf3; color: #2f2d2b; margin: 8px 0 16px;}
+.dish-name {font-size: 2rem; font-weight: 700; margin: 0 0 6px; color: #2f2d2b;}
+.tag {display: inline-block; padding: 2px 10px; margin-right: 6px; border-radius: 999px;
+      background: #f3e6d3; color: #5a4632; font-size: 0.85rem;}
+.roulette {font-size: 2.2rem; font-weight: 700; text-align: center; padding: 28px 0;
+           border: 2px dashed #e0c9a6; border-radius: 16px; margin: 8px 0 16px;
+           background: #fffaf3; color: #2f2d2b;}
+.sub-box {border-left: 4px solid #d9822b; background: #fff4e6; padding: 10px 14px;
+          border-radius: 6px; margin: 6px 0; color: #4a3520;}
+.photo-placeholder {font-size: 4rem; text-align: center; padding: 28px 0;
+                     background: #f3e6d3; border-radius: 16px; margin-bottom: 8px;}
+.post-dish {font-size: 1.6rem; font-weight: 800; color: #c0392b; line-height: 1.3;
+            margin: 4px 0 2px;}
+.post-meta {font-size: 0.9rem; color: #a08a74; margin-bottom: 10px;}
+.post-body {font-size: 1.05rem; color: inherit; line-height: 1.6; white-space: pre-wrap;
+            margin-bottom: 8px;}
+.post-time {font-size: 0.8rem; color: #999;}
+</style>
+"""
+
+
+def apply() -> None:
+    st.html(CSS)

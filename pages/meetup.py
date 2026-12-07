@@ -4,6 +4,8 @@ from datetime import date, time
 
 import streamlit as st
 
+from utils.style import apply as apply_style
+
 from utils.countries import COUNTRIES
 from utils.data import ready_recipes
 from utils.storage import join_meetup, load_meetups, save_meetup
@@ -14,6 +16,8 @@ FEE_HINTS = {
     "各自付費": "例如：餐廳人均約 1500 日圓",
     "自備一道菜（Potluck）": "例如：每人帶一道菜或飲料",
 }
+
+apply_style()
 
 st.title("🍲 揪蹭飯")
 st.caption("同在國外的台灣人，一起煮一頓家鄉味")
