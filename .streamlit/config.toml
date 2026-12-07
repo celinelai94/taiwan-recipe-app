@@ -1,3 +1,8 @@
 [server]
 # 照片上傳上限（MB），和 Supabase 照片空間的 10MB 限制一致
 maxUploadSize = 10
+
+[theme]
+# 固定淺色主題，配色是照暖米色設計的；深色模式下自訂卡片會看不清楚
+base = "light"
+primaryColor = "#c0392b"
