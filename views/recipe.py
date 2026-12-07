@@ -8,7 +8,7 @@ from utils.data import difficulty_label, ready_recipes
 
 apply_style()
 
-st.title("📖 食譜")
+st.title("食譜")
 
 recipes = ready_recipes()
 names = recipes["name"].tolist()
@@ -21,14 +21,9 @@ st.session_state["selected"] = name
 r = recipes[recipes["name"] == name].iloc[0]
 
 st.markdown(
-    f"<span class='tag'>{r['category']}</span>"
-    f"<span class='tag'>{difficulty_label(r['difficulty'])}</span>"
-    f"<span class='tag'>約 {r['minutes']} 分鐘</span>"
-    f"<span class='tag'>{r['servings']} 人份</span>",
+    f"<p class='meta'>{r['category']}｜{difficulty_label(r['difficulty'])}｜約 {r['minutes']} 分鐘｜{r['servings']} 人份</p>",
     unsafe_allow_html=True,
 )
-CATEGORY_ICONS = {"家常菜": "🍳", "麵飯": "🍜", "湯品": "🥣", "點心": "🥞"}
-
 if str(r["photo"]).startswith("http"):
     st.image(r["photo"], use_container_width=True)
     # 照片來源格式：作者｜授權｜原始頁面網址（免費授權照片一定要標註）
@@ -36,13 +31,16 @@ if str(r["photo"]).startswith("http"):
     if len(credit) == 3:
         st.caption(f"照片：{credit[0]}／{credit[1]}，取自[維基共享資源]({credit[2]})")
 else:
-    icon = CATEGORY_ICONS.get(r["category"], "🍽️")
-    st.markdown(f"<div class='photo-placeholder'>{icon}</div>", unsafe_allow_html=True)
+    st.markdown(
+        f"<div class='photo-placeholder'><p class='name'>{r['name']}</p>"
+        "<p class='note'>照片募集中，煮好了拍一張分享吧</p></div>",
+        unsafe_allow_html=True,
+    )
 
 if str(r["source"]).startswith("http"):
-    st.link_button("看原始食譜 ↗", r["source"])
+    st.link_button("看原始食譜", r["source"])
 
-tab_shop, tab_cook = st.tabs(["🛒 食材清單", "👩‍🍳 烹飪步驟"])
+tab_shop, tab_cook = st.tabs(["食材清單", "烹飪步驟"])
 
 # ---- 功能 2：食材清單（可勾選，變成購物清單）----
 with tab_shop:
@@ -55,12 +53,12 @@ with tab_shop:
 
     if to_buy:
         with st.container(border=True):
-            st.markdown("**🛒 還要買：**\n\n" + "\n".join(f"- {x}" for x in to_buy))
+            st.markdown("**還要買**\n\n" + "\n".join(f"- {x}" for x in to_buy))
     else:
-        st.success("食材都備齊了，可以開煮！")
+        st.success("食材都備齊了，可以開煮。")
 
     if r["substitute_list"]:
-        st.markdown("**🌍 在國外買不到？可以這樣替代**")
+        st.markdown("**在國外買不到時的替代食材**")
         for s in r["substitute_list"]:
             st.markdown(f"<div class='sub-box'>{s}</div>", unsafe_allow_html=True)
 
@@ -76,7 +74,7 @@ with tab_cook:
     st.progress(done / len(steps) if steps else 0, text=f"完成 {done} / {len(steps)} 步")
     if steps and done == len(steps):
         st.balloons()
-        st.success("完成了！要不要拍張照分享給大家？")
-        if st.button("📸 去分享我的料理"):
+        st.success("完成了。拍張照分享給大家吧。")
+        if st.button("分享我的料理"):
             st.switch_page("views/share.py")
 

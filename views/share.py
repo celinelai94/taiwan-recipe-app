@@ -12,7 +12,7 @@ from utils.storage import load_shares, save_new_recipe, save_share, using_cloud
 
 apply_style()
 
-st.title("📸 料理分享")
+st.title("料理分享")
 st.caption("同在國外的台灣人，看看大家今天煮了什麼")
 if not using_cloud():
     st.caption("（本機測試模式：分享內容存在這台電腦的 data/ 和 photos/ 資料夾）")
@@ -27,7 +27,7 @@ def _known(value: str) -> bool:
     return bool(value) and not value.startswith("其他")
 
 
-tab_wall, tab_post, tab_new = st.tabs(["🍱 分享牆", "✍️ 分享我的料理", "➕ 投稿新食譜"])
+tab_wall, tab_post, tab_new = st.tabs(["分享牆", "分享我的料理", "投稿新食譜"])
 
 # ---- 分享牆 ----
 with tab_wall:
@@ -36,9 +36,9 @@ with tab_wall:
     except Exception:
         shares = None
     if shares is None:
-        st.warning("分享牆暫時無法載入，請稍後再試 🙏")
+        st.warning("分享牆暫時無法載入，請稍後再試。")
     elif shares.empty:
-        st.info("還沒有人分享，當第一個吧！")
+        st.info("還沒有人分享。煮好了就到「分享我的料理」貼第一張吧。")
     else:
         posted = [c for c in COUNTRIES if c in set(shares["country"])]
         country = st.selectbox("看哪個國家的分享？", ["全部"] + posted)
@@ -52,9 +52,9 @@ with tab_wall:
                     st.image(str(PHOTO_DIR / s["photo"]), use_container_width=True)
                 # 使用者輸入的文字一律先 escape，避免被塞進網頁程式碼
                 dish = html.escape(s["dish"]) if _known(s["dish"]) else ""
-                meta = f"👤 {html.escape(s['nickname'])}"
+                meta = html.escape(s["nickname"])
                 if _known(s["country"]):
-                    meta += f"　📍 {html.escape(s['country'])}"
+                    meta += f"｜{html.escape(s['country'])}"
                 st.markdown(
                     (f"<div class='post-dish'>{dish}</div>" if dish else "")
                     + f"<div class='post-meta'>{meta}</div>"
@@ -65,7 +65,7 @@ with tab_wall:
 
 # ---- 分享我的料理 ----
 with tab_post:
-    st.caption("🔒 分享會公開給所有人看，請用暱稱，也不要上傳有臉或個人資料的照片")
+    st.caption("分享會公開給所有人看，請用暱稱，也不要上傳有臉或個人資料的照片。")
     with st.form(f"share-form-{st.session_state.get('share_n', 0)}"):
         nickname = st.text_input("暱稱")
         country = st.selectbox(
@@ -93,7 +93,7 @@ with tab_post:
                 with st.spinner("上傳中…"):
                     save_share(nickname, country, dish, comment, photo)
             except Exception:
-                st.error("分享沒有成功，請稍後再試一次 🙏")
+                st.error("分享沒有成功，請稍後再試一次。")
             else:
                 st.session_state["share_n"] = st.session_state.get("share_n", 0) + 1  # 換一張空白表單
                 st.session_state["flash"] = "分享成功！到「分享牆」看看吧"
@@ -131,8 +131,8 @@ with tab_new:
                     author=author,
                 )
             except Exception:
-                st.error("投稿沒有成功，請稍後再試一次 🙏")
+                st.error("投稿沒有成功，請稍後再試一次。")
             else:
                 st.session_state["recipe_n"] = st.session_state.get("recipe_n", 0) + 1
-                st.session_state["flash"] = "投稿成功，謝謝你！經團隊確認後就會加進抽籤 🙌"
+                st.session_state["flash"] = "投稿成功，謝謝你。經團隊確認後就會加進抽籤。"
                 st.rerun()

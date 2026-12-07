@@ -1,53 +1,98 @@
-"""全站共用樣式。每一頁開頭都呼叫 apply()，直接用網址打開某一頁時樣式才不會漏掉。"""
+"""全站共用樣式：茄芷袋配色＋jf 粉圓體。
+
+每一頁開頭都呼叫 apply()，直接用網址打開某一頁時樣式才不會漏掉。
+"""
 
 import streamlit as st
 
-CSS = """
+# 茄芷袋配色
+RED = "#C8262B"     # 袋紅：重點（料理名稱、主要按鈕）
+BLUE = "#1F4E9A"    # 袋藍：替代食材、連結
+GREEN = "#2F8A4E"   # 袋綠：分類、時間等補充資訊
+INK = "#232323"     # 文字
+MUTED = "#6B716A"   # 次要文字
+CLOTH = "#F1F3EF"   # 淺灰底
+
+# 茄芷袋條紋：紅、藍、綠三條橫向粗線疊在一起，中間夾細白線（像袋子的編織紋）
+BAND_H = 20  # 條紋總高度（px）
+BAND = (
+    f"linear-gradient(180deg, {RED} 0 5px, #fff 5px 7.5px, {BLUE} 7.5px 12.5px, "
+    f"#fff 12.5px 15px, {GREEN} 15px 20px)"
+)
+
+CSS = f"""
 <style>
-.dish-card {border: 1px solid #e7dccd; border-radius: 16px; padding: 22px 24px;
-            background: #fffaf3; color: #2f2d2b; margin: 8px 0 16px;}
-.dish-name {font-size: 2rem; font-weight: 700; margin: 0 0 6px; color: #2f2d2b;}
-.tag {display: inline-block; padding: 2px 10px; margin-right: 6px; border-radius: 999px;
-      background: #f3e6d3; color: #5a4632; font-size: 0.85rem;}
-.roulette {font-size: 2.2rem; font-weight: 700; text-align: center; padding: 28px 0;
-           border: 2px dashed #e0c9a6; border-radius: 16px; margin: 8px 0 16px;
-           background: #fffaf3; color: #2f2d2b;}
-.sub-box {border-left: 4px solid #d9822b; background: #fff4e6; padding: 10px 14px;
-          border-radius: 6px; margin: 6px 0; color: #4a3520;}
-.photo-placeholder {font-size: 4rem; text-align: center; padding: 28px 0;
-                     background: #f3e6d3; border-radius: 16px; margin-bottom: 8px;}
-.post-dish {font-size: 1.6rem; font-weight: 800; color: #c0392b; line-height: 1.3;
-            margin: 4px 0 2px;}
-.post-meta {font-size: 0.9rem; color: #a08a74; margin-bottom: 10px;}
-.post-body {font-size: 1.05rem; color: inherit; line-height: 1.6; white-space: pre-wrap;
-            margin-bottom: 8px;}
-.post-time {font-size: 0.8rem; color: #999;}
+/* 隱藏 Streamlit 的開發者按鈕，讓網站像獨立的 App */
+[data-testid="stToolbarActions"], [data-testid="stMainMenu"],
+[data-testid="stAppDeployButton"] {{display: none !important;}}
+
+/* 頁首：茄芷袋條紋＋網站名稱 */
+.bag-stripe {{height: {BAND_H}px; background: {BAND}; margin: 0 0 10px;}}
+/* 電腦版：頂端列放導覽，內容從頂端列下方開始 */
+[data-testid="stMainBlockContainer"] {{padding-top: 4.5rem;}}
+/* 手機版：頂端列只剩用不到的側邊欄按鈕，整個藏起來，條紋直接貼在最上面 */
+@media (max-width: 767px) {{
+  header[data-testid="stHeader"] {{display: none !important;}}
+  [data-testid="stMainBlockContainer"] {{padding-top: 1.25rem;}}
+}}
+.site-name {{font-size: 0.95rem; color: {RED}; letter-spacing: 0.08em; margin: 0;}}
+h1 {{letter-spacing: 0.02em;}}
+
+/* 抽籤：轉動中的名字、抽到的結果卡片（四邊是茄芷袋條紋） */
+.roulette {{font-size: 2.4rem; text-align: center; margin: 8px 0 16px; color: {INK};
+           padding: calc({BAND_H}px + 28px) 0;
+           background: {BAND} top / 100% {BAND_H}px no-repeat, {BAND} bottom / 100% {BAND_H}px no-repeat, #fff;}}
+.dish-card {{background: {BAND} top / 100% {BAND_H}px no-repeat, #fff; color: {INK};
+            border: 1px solid #D9DCD5; border-top: 0;
+            padding: calc({BAND_H}px + 18px) 22px 20px; margin: 8px 0 16px;}}
+.dish-card .hint {{color: {MUTED}; font-size: 0.9rem; margin: 0;}}
+.dish-name {{font-size: 2.6rem; color: {RED}; line-height: 1.25; margin: 4px 0 8px;}}
+.meta {{color: {GREEN}; font-size: 0.95rem; margin: 0 0 4px;}}
+.dish-card .count {{color: {MUTED}; font-size: 0.9rem; margin: 0;}}
+
+/* 食譜頁 */
+.sub-box {{border-left: 4px solid {BLUE}; background: #EEF2F9; padding: 10px 14px;
+          margin: 6px 0; color: #183C77;}}
+.photo-placeholder {{background: {BAND} top / 100% {BAND_H}px no-repeat, {CLOTH}; text-align: center;
+                    padding: calc({BAND_H}px + 36px) 12px 40px; margin-bottom: 8px;}}
+.photo-placeholder .name {{font-size: 2rem; color: {MUTED}; margin: 0;}}
+.photo-placeholder .note {{font-size: 0.9rem; color: {MUTED}; margin: 4px 0 0;}}
+
+/* 分享牆卡片 */
+.post-dish {{font-size: 1.6rem; color: {RED}; line-height: 1.3; margin: 4px 0 2px;}}
+.post-meta {{font-size: 0.9rem; color: {GREEN}; margin-bottom: 10px;}}
+.post-body {{font-size: 1.05rem; color: inherit; line-height: 1.7; white-space: pre-wrap;
+            margin-bottom: 8px;}}
+.post-time {{font-size: 0.8rem; color: #8A8F88;}}
+
 /* 烹飪步驟：「步驟 N」固定一欄，說明文字在右邊一欄，換行時對齊說明欄 */
-.st-key-steps [data-testid="stCheckbox"] p {display: grid; grid-template-columns: 4.2em 1fr;
-                                            column-gap: 0.3em; margin: 0;}
-.st-key-steps [data-testid="stCheckbox"] p strong {white-space: nowrap;}
-/* 手機版導覽列：Streamlit 在 768px 以下會把上方導覽收進側邊欄，所以手機另外顯示一排頁面按鈕 */
-.st-key-mobile-nav {gap: 4px !important; margin-bottom: 4px; flex-wrap: nowrap !important;}
-.st-key-mobile-nav > div {width: auto !important; flex: 0 0 auto !important; min-width: 0 !important;}
-.st-key-mobile-nav a {border: 1px solid #e7dccd; border-radius: 999px; padding: 0 6px !important;
-                      background: #fffaf3; gap: 2px !important;}
-.st-key-mobile-nav a p, .st-key-mobile-nav a span {font-size: 0.78rem !important; white-space: nowrap;}
-@media (min-width: 768px) {.st-key-mobile-nav {display: none !important;}}
+.st-key-steps [data-testid="stCheckbox"] p {{display: grid; grid-template-columns: 4.2em 1fr;
+                                            column-gap: 0.3em; margin: 0;}}
+.st-key-steps [data-testid="stCheckbox"] p strong {{white-space: nowrap; color: {RED};
+                                                   font-weight: 400;}}
+
+/* 手機版導覽列：Streamlit 在 768px 以下會把上方導覽收進側邊欄，所以手機另外顯示一排 */
+.st-key-mobile-nav {{gap: 2px !important; margin-bottom: 2px; flex-wrap: nowrap !important;}}
+.st-key-mobile-nav > div {{width: auto !important; flex: 0 0 auto !important; min-width: 0 !important;}}
+.st-key-mobile-nav a {{padding: 2px 8px !important; border-radius: 0 !important;
+                      border-bottom: 3px solid transparent;}}
+.st-key-mobile-nav a p, .st-key-mobile-nav a span {{font-size: 0.95rem !important; white-space: nowrap;}}
+@media (min-width: 768px) {{.st-key-mobile-nav {{display: none !important;}}}}
 </style>
 """
 
-
 PAGES = [
-    ("views/draw.py", "今天煮什麼", "🎲"),
-    ("views/recipe.py", "食譜", "📖"),
-    ("views/share.py", "料理分享", "📸"),
-    ("views/meetup.py", "揪蹭飯", "🍲"),
+    ("views/draw.py", "抽一道"),
+    ("views/recipe.py", "食譜"),
+    ("views/share.py", "分享"),
+    ("views/meetup.py", "揪蹭飯"),
 ]
 
 
 def apply() -> None:
-    """載入共用樣式，並在手機版頁面最上方放一排頁面按鈕。"""
+    """載入共用樣式、頁首條紋，並在手機版放一排頁面按鈕。"""
     st.html(CSS)
+    st.html("<div class='bag-stripe'></div><p class='site-name'>今天煮台灣味</p>")
     with st.container(horizontal=True, key="mobile-nav"):
-        for path, label, icon in PAGES:
-            st.page_link(path, label=label, icon=icon)
+        for path, label in PAGES:
+            st.page_link(path, label=label)

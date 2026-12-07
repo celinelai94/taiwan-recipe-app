@@ -11,8 +11,8 @@ from utils.data import difficulty_label, ready_recipes
 
 apply_style()
 
-st.title("🎲 今天煮什麼？")
-st.caption("在國外不知道要煮什麼？抽一道台灣家常菜吧！")
+st.title("今天煮什麼？")
+st.caption("在國外不知道煮什麼，就從家常菜裡抽一道。")
 
 recipes = ready_recipes()
 
@@ -35,7 +35,7 @@ pool = recipes[
 st.write(f"符合條件的料理有 **{len(pool)}** 道")
 
 # ---- 抽籤 ----
-label = "🔄 不想吃，再抽一次" if st.session_state.get("drawn") else "開始抽籤"
+label = "換一道" if st.session_state.get("drawn") else "開始抽籤"
 clicked = st.button(label, type="primary", use_container_width=True, disabled=pool.empty)
 slot = st.empty()
 if clicked:
@@ -48,7 +48,7 @@ if clicked:
     st.rerun()  # 重新整理畫面，讓按鈕變成「再抽一次」
 
 if pool.empty:
-    st.info("沒有符合條件的料理，放寬一下條件試試看～")
+    st.info("沒有符合條件的料理，放寬時間或難度再抽一次。")
 
 drawn = st.session_state.get("drawn")
 if drawn and drawn in pool["name"].values:
@@ -56,18 +56,14 @@ if drawn and drawn in pool["name"].values:
     slot.markdown(
         f"""
         <div class='dish-card'>
-          <div style='color:#9a7b55'>今天就煮這道 👇</div>
+          <p class='hint'>今天就煮這道</p>
           <div class='dish-name'>{r['name']}</div>
-          <span class='tag'>{r['category']}</span>
-          <span class='tag'>{difficulty_label(r['difficulty'])}</span>
-          <span class='tag'>約 {r['minutes']} 分鐘</span>
-          <span class='tag'>{r['servings']} 人份</span>
-          <div style='margin-top:12px;color:#555'>需要 {len(r['ingredient_list'])} 樣食材、
-          {len(r['step_list'])} 個步驟</div>
+          <p class='meta'>{r['category']}｜{difficulty_label(r['difficulty'])}｜約 {r['minutes']} 分鐘｜{r['servings']} 人份</p>
+          <p class='count'>{len(r['ingredient_list'])} 樣食材、{len(r['step_list'])} 個步驟</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    if st.button("📖 就決定是你了，看食譜怎麼煮", use_container_width=True):
+    if st.button("就煮這道，看食譜", use_container_width=True):
         st.session_state["selected"] = drawn
         st.switch_page("views/recipe.py")

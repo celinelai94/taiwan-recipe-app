@@ -1,8 +1,28 @@
 [server]
 # 照片上傳上限（MB），和 Supabase 照片空間的 10MB 限制一致
 maxUploadSize = 10
+# 讓 static/ 資料夾（粉圓體字型）可以被網頁讀取
+enableStaticServing = true
+
+[client]
+# 隱藏右上角的 Deploy 等開發者按鈕
+toolbarMode = "minimal"
 
 [theme]
-# 固定淺色主題，配色是照暖米色設計的；深色模式下自訂卡片會看不清楚
+# 茄芷袋配色：袋紅、袋藍、袋綠，底色用白色尼龍布面
 base = "light"
-primaryColor = "#c0392b"
+primaryColor = "#C8262B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F3EF"
+textColor = "#232323"
+linkColor = "#1F4E9A"
+borderColor = "#D9DCD5"
+baseRadius = "6px"
+font = "jf-openhuninn, sans-serif"
+headingFont = "jf-openhuninn, sans-serif"
+
+# jf 粉圓體（justfont 開源字型，SIL Open Font License 1.1）
+[[theme.fontFaces]]
+family = "jf-openhuninn"
+url = "app/static/fonts/jf-openhuninn-2.1.woff2"
+weight = "100 900"

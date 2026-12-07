@@ -19,18 +19,18 @@ FEE_HINTS = {
 
 apply_style()
 
-st.title("🍲 揪蹭飯")
+st.title("揪蹭飯")
 st.caption("同在國外的台灣人，一起煮一頓家鄉味")
 
 if msg := st.session_state.pop("meetup_flash", None):
     st.success(msg)
 
 st.info(
-    "🛡️ 安全提醒：第一次見面建議約在公共空間或宿舍交誼廳；"
+    "安全提醒：第一次見面建議約在公共空間或宿舍交誼廳；"
     "地點只寫大概區域，詳細地址等報名後再私下告訴對方。",
 )
 
-tab_list, tab_new = st.tabs(["📅 聚會列表", "📣 我要揪團"])
+tab_list, tab_new = st.tabs(["聚會列表", "我要揪團"])
 
 # ---- 聚會列表 ----
 with tab_list:
@@ -40,7 +40,7 @@ with tab_list:
         meetups = None
 
     if meetups is None:
-        st.warning("聚會列表暫時無法載入，請稍後再試 🙏")
+        st.warning("聚會列表暫時無法載入，請稍後再試。")
     elif meetups.empty:
         st.info("目前還沒有聚會，到「我要揪團」當第一個發起人吧！")
     else:
@@ -61,16 +61,16 @@ with tab_list:
             with st.container(border=True):
                 st.markdown(f"### {m['title']}")
                 if m["dish"]:
-                    st.markdown(f"🍳 要煮：**{m['dish']}**")
+                    st.markdown(f"要煮：**{m['dish']}**")
                 fee = m["fee_type"]
                 if m["fee_note"] and fee != "免費":
                     fee += f"：{m['fee_note']}"
                 st.markdown(
-                    f"🙋 發起人：**{m['host']}**  \n"
-                    f"📅 **{m['event_date']} {m['event_time']}**（當地時間）  \n"
-                    f"📍 {m['country']}・{m['city']}・{m['place']}  \n"
-                    f"💰 {fee}  \n"
-                    f"👥 {len(joined)} / {m['capacity']} 人"
+                    f"發起人：**{m['host']}**  \n"
+                    f"時間：**{m['event_date']} {m['event_time']}**（當地時間）  \n"
+                    f"地點：{m['country']}｜{m['city']}｜{m['place']}  \n"
+                    f"費用：{fee}  \n"
+                    f"人數：{len(joined)} / {m['capacity']} 人"
                 )
                 if m["note"]:
                     st.caption(m["note"])
@@ -92,18 +92,18 @@ with tab_list:
                             try:
                                 join_meetup(m["id"], nick.strip())
                             except Exception:
-                                st.error("報名沒有成功，請稍後再試一次 🙏")
+                                st.error("報名沒有成功，請稍後再試一次。")
                             else:
                                 st.session_state["meetup_flash"] = (
                                     f"報名成功！記得用發起人留的聯絡方式打聲招呼：{m['contact']}"
                                 )
                                 st.rerun()
                 if m["contact"]:
-                    st.caption(f"📮 聯絡發起人：{m['contact']}")
+                    st.caption(f"聯絡發起人：{m['contact']}")
 
 # ---- 我要揪團 ----
 with tab_new:
-    st.caption("🔒 聚會資訊會公開給所有人看，請用暱稱，聯絡方式建議用 IG 或 LINE ID，不要留電話或住址")
+    st.caption("聚會資訊會公開給所有人看，請用暱稱，聯絡方式建議用 IG 或 LINE ID，不要留電話或住址")
     n = st.session_state.get("meetup_n", 0)  # 發起成功後換一組 key，表單就會清空
     with st.container(border=True):
         title = st.text_input("聚會名稱", placeholder="例如：週五一起包水餃！", key=f"title-{n}")
@@ -161,7 +161,7 @@ with tab_new:
                     }
                 )
             except Exception:
-                st.error("發起沒有成功，請稍後再試一次 🙏")
+                st.error("發起沒有成功，請稍後再試一次。")
             else:
                 st.session_state["meetup_n"] = st.session_state.get("meetup_n", 0) + 1  # 換一張空白表單
                 st.session_state["my_country"] = country
