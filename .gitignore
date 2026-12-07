@@ -13,3 +13,5 @@ data/shares.csv
 data/new_recipes.csv
 photos/*
 !photos/.gitkeep
+data/meetups.csv
+data/meetup_joins.csv

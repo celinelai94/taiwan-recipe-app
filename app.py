@@ -20,6 +20,12 @@ st.markdown(
                border: 2px dashed #e0c9a6; border-radius: 16px; margin: 8px 0 16px;}
     .sub-box {border-left: 4px solid #d9822b; background: #fff4e6; padding: 10px 14px;
               border-radius: 6px; margin: 6px 0;}
+    .post-dish {font-size: 1.6rem; font-weight: 800; color: #c0392b; line-height: 1.3;
+                margin: 4px 0 2px;}
+    .post-meta {font-size: 0.9rem; color: #8a7560; margin-bottom: 10px;}
+    .post-body {font-size: 1.05rem; color: #333; line-height: 1.6; white-space: pre-wrap;
+                margin-bottom: 8px;}
+    .post-time {font-size: 0.8rem; color: #aaa;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -29,5 +35,6 @@ pages = [
     st.Page("pages/draw.py", title="今天煮什麼", icon="🎲", default=True),
     st.Page("pages/recipe.py", title="食譜", icon="📖"),
     st.Page("pages/share.py", title="料理分享", icon="📸"),
+    st.Page("pages/meetup.py", title="揪蹭飯", icon="🍲"),
 ]
 st.navigation(pages).run()

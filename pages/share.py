@@ -1,5 +1,7 @@
 """功能 4：料理分享（雲端網站存到 Supabase；自己電腦測試時存在本機）"""
 
+import html
+
 import streamlit as st
 
 from utils.data import PHOTO_DIR, ready_recipes
@@ -44,16 +46,23 @@ with tab_wall:
                     st.image(s["photo"], use_container_width=True)
                 elif s["photo"] and (PHOTO_DIR / s["photo"]).exists():
                     st.image(str(PHOTO_DIR / s["photo"]), use_container_width=True)
-                title = f"**{s['dish']}**　·　" if _known(s["dish"]) else ""
-                where = f"（{s['country']}）" if _known(s["country"]) else ""
-                st.markdown(f"{title}{s['nickname']}{where}")
-                st.write(s["comment"])
-                st.caption(s["time"])
+                # 使用者輸入的文字一律先 escape，避免被塞進網頁程式碼
+                dish = html.escape(s["dish"]) if _known(s["dish"]) else ""
+                meta = f"👤 {html.escape(s['nickname'])}"
+                if _known(s["country"]):
+                    meta += f"　📍 {html.escape(s['country'])}"
+                st.markdown(
+                    (f"<div class='post-dish'>{dish}</div>" if dish else "")
+                    + f"<div class='post-meta'>{meta}</div>"
+                    + (f"<div class='post-body'>{html.escape(s['comment'])}</div>" if s["comment"] else "")
+                    + f"<div class='post-time'>{html.escape(s['time'])}</div>",
+                    unsafe_allow_html=True,
+                )
 
 # ---- 分享我的料理 ----
 with tab_post:
     st.caption("🔒 分享會公開給所有人看，請用暱稱，也不要上傳有臉或個人資料的照片")
-    with st.form("share-form", clear_on_submit=True):
+    with st.form(f"share-form-{st.session_state.get('share_n', 0)}"):
         nickname = st.text_input("暱稱")
         country = st.selectbox(
             "你在哪個國家？",
@@ -82,13 +91,14 @@ with tab_post:
             except Exception:
                 st.error("分享沒有成功，請稍後再試一次 🙏")
             else:
+                st.session_state["share_n"] = st.session_state.get("share_n", 0) + 1  # 換一張空白表單
                 st.session_state["flash"] = "分享成功！到「分享牆」看看吧"
                 st.rerun()
 
 # ---- 投稿新食譜 ----
 with tab_new:
     st.caption("有私房台灣菜？投稿經團隊確認後，就會加進抽籤名單")
-    with st.form("new-recipe-form", clear_on_submit=True):
+    with st.form(f"new-recipe-form-{st.session_state.get('recipe_n', 0)}"):
         name = st.text_input("菜名")
         c1, c2, c3 = st.columns(3)
         category = c1.selectbox("分類", ["家常菜", "麵飯", "湯品", "點心"])
@@ -119,5 +129,6 @@ with tab_new:
             except Exception:
                 st.error("投稿沒有成功，請稍後再試一次 🙏")
             else:
+                st.session_state["recipe_n"] = st.session_state.get("recipe_n", 0) + 1
                 st.session_state["flash"] = "投稿成功，謝謝你！經團隊確認後就會加進抽籤 🙌"
                 st.rerun()

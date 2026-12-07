@@ -50,3 +50,41 @@ on conflict (id) do nothing;
 
 create policy "任何人都能上傳料理照片" on storage.objects
   for insert to anon with check (bucket_id = 'photos');
+
+-- ===== 功能 4b：揪蹭飯 =====
+create table if not exists public.meetups (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  host text not null check (char_length(host) between 1 and 30),
+  country text not null,
+  city text not null,
+  title text not null check (char_length(title) <= 60),
+  dish text,
+  place text not null,
+  event_date date not null,
+  event_time text not null,
+  capacity int not null check (capacity between 2 and 30),
+  fee_type text,
+  fee_note text,
+  contact text not null,
+  note text check (char_length(note) <= 500)
+);
+
+create table if not exists public.meetup_joins (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  meetup_id bigint not null references public.meetups (id) on delete cascade,
+  nickname text not null check (char_length(nickname) between 1 and 30),
+  unique (meetup_id, nickname)  -- 同一個暱稱不能重複報名同一場
+);
+
+alter table public.meetups enable row level security;
+alter table public.meetup_joins enable row level security;
+
+grant select, insert on public.meetups to anon;
+grant select, insert on public.meetup_joins to anon;
+
+create policy "任何人都能看聚會" on public.meetups for select to anon using (true);
+create policy "任何人都能發起聚會" on public.meetups for insert to anon with check (event_date >= current_date);
+create policy "任何人都能看報名名單" on public.meetup_joins for select to anon using (true);
+create policy "任何人都能報名" on public.meetup_joins for insert to anon with check (true);

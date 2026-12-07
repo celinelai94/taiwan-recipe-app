@@ -131,3 +131,63 @@ def save_new_recipe(name, category, difficulty, minutes, ingredients, steps, sub
     }
     old = pd.read_csv(NEW_RECIPES_CSV, dtype=str) if NEW_RECIPES_CSV.exists() else pd.DataFrame()
     pd.concat([old, pd.DataFrame([row])], ignore_index=True).to_csv(NEW_RECIPES_CSV, index=False)
+
+
+# ---------- 揪蹭飯（功能 4b）----------
+MEETUPS_CSV = DATA_DIR / "meetups.csv"
+JOINS_CSV = DATA_DIR / "meetup_joins.csv"
+MEETUP_COLUMNS = [
+    "id", "host", "country", "city", "title", "dish", "place", "event_date", "event_time",
+    "capacity", "fee_type", "fee_note", "contact", "note",
+]
+
+
+def load_meetups() -> pd.DataFrame:
+    """回傳今天以後的聚會，依日期排序；participants 欄位是已報名的暱稱清單。"""
+    today = datetime.now().date().isoformat()
+    db = _client()
+    if db:
+        rows = (
+            db.table("meetups").select("*").gte("event_date", today)
+            .order("event_date").order("event_time").limit(200).execute().data
+        )
+        meetups = pd.DataFrame(rows, columns=MEETUP_COLUMNS) if rows else pd.DataFrame(columns=MEETUP_COLUMNS)
+        joins = pd.DataFrame(db.table("meetup_joins").select("meetup_id,nickname").execute().data)
+    else:
+        meetups = pd.read_csv(MEETUPS_CSV, dtype=str) if MEETUPS_CSV.exists() else pd.DataFrame(columns=MEETUP_COLUMNS)
+        meetups = meetups[meetups["event_date"] >= today].sort_values(["event_date", "event_time"])
+        joins = pd.read_csv(JOINS_CSV, dtype=str) if JOINS_CSV.exists() else pd.DataFrame()
+
+    meetups = meetups.fillna("")
+    meetups["id"] = meetups["id"].astype(str)
+    meetups["capacity"] = pd.to_numeric(meetups["capacity"], errors="coerce").fillna(0).astype(int)
+    if joins.empty:
+        meetups["participants"] = [[] for _ in range(len(meetups))]
+    else:
+        joins["meetup_id"] = joins["meetup_id"].astype(str)
+        groups = joins.groupby("meetup_id")["nickname"].apply(list)
+        meetups["participants"] = meetups["id"].map(lambda i: groups.get(i, []))
+    return meetups.reset_index(drop=True)
+
+
+def save_meetup(row: dict) -> None:
+    """row 的欄位是 MEETUP_COLUMNS 去掉 id。"""
+    db = _client()
+    if db:
+        db.table("meetups").insert(row, returning="minimal").execute()
+        return
+    old = pd.read_csv(MEETUPS_CSV, dtype=str) if MEETUPS_CSV.exists() else pd.DataFrame(columns=MEETUP_COLUMNS)
+    new_id = str(len(old) + 1)
+    pd.concat([old, pd.DataFrame([{"id": new_id, **row}])], ignore_index=True).to_csv(MEETUPS_CSV, index=False)
+
+
+def join_meetup(meetup_id: str, nickname: str) -> None:
+    db = _client()
+    if db:
+        db.table("meetup_joins").insert(
+            {"meetup_id": int(meetup_id), "nickname": nickname}, returning="minimal"
+        ).execute()
+        return
+    old = pd.read_csv(JOINS_CSV, dtype=str) if JOINS_CSV.exists() else pd.DataFrame(columns=["meetup_id", "nickname"])
+    row = {"meetup_id": meetup_id, "nickname": nickname}
+    pd.concat([old, pd.DataFrame([row])], ignore_index=True).to_csv(JOINS_CSV, index=False)
