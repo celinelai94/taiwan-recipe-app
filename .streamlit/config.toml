@@ -18,11 +18,5 @@ textColor = "#232323"
 linkColor = "#1F4E9A"
 borderColor = "#D9DCD5"
 baseRadius = "6px"
-font = "jf-openhuninn, sans-serif"
-headingFont = "jf-openhuninn, sans-serif"
-
-# jf 粉圓體（justfont 開源字型，SIL Open Font License 1.1）
-[[theme.fontFaces]]
-family = "jf-openhuninn"
-url = "app/static/fonts/jf-openhuninn-2.1.woff2"
-weight = "100 900"
+font = "'Noto Serif TC', serif"
+headingFont = "'Noto Serif TC', serif"

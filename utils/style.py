@@ -22,6 +22,11 @@ BAND = (
 
 CSS = f"""
 <style>
+/* 思源宋體（Noto Serif TC，SIL OFL 1.1），切成小檔，瀏覽器只下載用到的字 */
+@import url("/app/static/fonts/noto-serif-tc/400.css");
+@import url("/app/static/fonts/noto-serif-tc/700.css");
+html, body, [data-testid="stApp"] {{letter-spacing: 0.04em;}}
+h1, h2, h3, .dish-name, .post-dish, .photo-placeholder .name {{font-weight: 700 !important;}}
 /* 隱藏 Streamlit 的開發者按鈕，讓網站像獨立的 App */
 [data-testid="stToolbarActions"], [data-testid="stMainMenu"],
 [data-testid="stAppDeployButton"] {{display: none !important;}}
