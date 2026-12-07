@@ -1,0 +1,15 @@
+# Python 自動產生的暫存檔
+__pycache__/
+*.pyc
+
+# Mac 系統檔
+.DS_Store
+
+# 連線金鑰（Supabase 等），絕對不能上傳
+.streamlit/secrets.toml
+
+# 在自己電腦測試時產生的分享紀錄與照片
+data/shares.csv
+data/new_recipes.csv
+photos/*
+!photos/.gitkeep
