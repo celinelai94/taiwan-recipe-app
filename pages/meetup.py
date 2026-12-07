@@ -8,7 +8,12 @@ from utils.countries import COUNTRIES
 from utils.data import ready_recipes
 from utils.storage import join_meetup, load_meetups, save_meetup
 
-FEE_TYPES = ["免費（主揪請客）", "分攤食材費", "各自付費", "自備一道菜（Potluck）"]
+FEE_TYPES = ["免費", "分攤食材費", "各自付費", "自備一道菜（Potluck）"]
+FEE_HINTS = {
+    "分攤食材費": "例如：每人約 1000 日圓",
+    "各自付費": "例如：餐廳人均約 1500 日圓",
+    "自備一道菜（Potluck）": "例如：每人帶一道菜或飲料",
+}
 
 st.title("🍲 揪蹭飯")
 st.caption("同在國外的台灣人，一起煮一頓家鄉味")
@@ -33,7 +38,7 @@ with tab_list:
     if meetups is None:
         st.warning("聚會列表暫時無法載入，請稍後再試 🙏")
     elif meetups.empty:
-        st.info("目前還沒有聚會，到「我要揪團」當第一個主揪吧！")
+        st.info("目前還沒有聚會，到「我要揪團」當第一個發起人吧！")
     else:
         countries = [c for c in COUNTRIES if c in set(meetups["country"])]
         default = st.session_state.get("my_country")
@@ -53,11 +58,15 @@ with tab_list:
                 st.markdown(f"### {m['title']}")
                 if m["dish"]:
                     st.markdown(f"🍳 要煮：**{m['dish']}**")
+                fee = m["fee_type"]
+                if m["fee_note"] and fee != "免費":
+                    fee += f"：{m['fee_note']}"
                 st.markdown(
+                    f"🙋 發起人：**{m['host']}**  \n"
                     f"📅 **{m['event_date']} {m['event_time']}**（當地時間）  \n"
                     f"📍 {m['country']}・{m['city']}・{m['place']}  \n"
-                    f"💰 {m['fee_type']}{'：' + m['fee_note'] if m['fee_note'] else ''}  \n"
-                    f"👥 {len(joined)} / {m['capacity']} 人（主揪：{m['host']}）"
+                    f"💰 {fee}  \n"
+                    f"👥 {len(joined)} / {m['capacity']} 人"
                 )
                 if m["note"]:
                     st.caption(m["note"])
@@ -82,48 +91,52 @@ with tab_list:
                                 st.error("報名沒有成功，請稍後再試一次 🙏")
                             else:
                                 st.session_state["meetup_flash"] = (
-                                    f"報名成功！記得用主揪留的聯絡方式打聲招呼：{m['contact'] or '（主揪沒有留）'}"
+                                    f"報名成功！記得用發起人留的聯絡方式打聲招呼：{m['contact']}"
                                 )
                                 st.rerun()
                 if m["contact"]:
-                    st.caption(f"📮 聯絡主揪：{m['contact']}")
+                    st.caption(f"📮 聯絡發起人：{m['contact']}")
 
 # ---- 我要揪團 ----
 with tab_new:
     st.caption("🔒 聚會資訊會公開給所有人看，請用暱稱，聯絡方式建議用 IG 或 LINE ID，不要留電話或住址")
-    with st.form(f"meetup-form-{st.session_state.get('meetup_n', 0)}"):
-        title = st.text_input("聚會名稱", placeholder="例如：週五一起包水餃！")
-        host = st.text_input("你的暱稱（主揪）")
+    n = st.session_state.get("meetup_n", 0)  # 發起成功後換一組 key，表單就會清空
+    with st.container(border=True):
+        title = st.text_input("聚會名稱", placeholder="例如：週五一起包水餃！", key=f"title-{n}")
+        host = st.text_input("發起人暱稱", key=f"host-{n}")
         country = st.selectbox(
             "在哪個國家？",
             COUNTRIES,
             index=None,
             placeholder="選擇或輸入國家（英文、中文都可以搜尋）",
+            key=f"country-{n}",
         )
         c1, c2 = st.columns(2)
-        city = c1.text_input("城市", placeholder="例如：Tokyo 東京")
-        place = c2.text_input("大概地點", placeholder="例如：早稻田宿舍交誼廳")
+        city = c1.text_input("城市", placeholder="例如：Tokyo 東京", key=f"city-{n}")
+        place = c2.text_input("大概地點", placeholder="例如：早稻田宿舍交誼廳", key=f"place-{n}")
         dish = st.selectbox(
             "要煮什麼？（選填）",
             ready_recipes()["name"].tolist(),
             index=None,
             accept_new_options=True,
             placeholder="選一道，或直接輸入料理名稱",
+            key=f"dish-{n}",
         )
         c3, c4, c5 = st.columns(3)
-        day = c3.date_input("日期", min_value=date.today())
-        at = c4.time_input("時間（當地）", value=time(18, 30), step=900)
-        capacity = c5.number_input("人數上限", min_value=2, max_value=30, value=6)
-        c6, c7 = st.columns(2)
-        fee_type = c6.selectbox("費用", FEE_TYPES)
-        fee_note = c7.text_input("費用說明（選填）", placeholder="例如：每人約 1000 日圓")
-        contact = st.text_input("聯絡方式", placeholder="例如：IG @celine_cooks 或 LINE ID")
-        note = st.text_area("備註（選填）", placeholder="例如：會準備電鍋，歡迎自帶飲料")
-        sent = st.form_submit_button("發起聚會", type="primary")
+        day = c3.date_input("日期", min_value=date.today(), key=f"day-{n}")
+        at = c4.time_input("時間（當地）", value=time(18, 30), step=900, key=f"time-{n}")
+        capacity = c5.number_input("人數上限", min_value=2, max_value=30, value=6, key=f"cap-{n}")
+        fee_type = st.radio("費用", FEE_TYPES, horizontal=True, key=f"fee-{n}")
+        fee_note = ""
+        if fee_type != "免費":
+            fee_note = st.text_input("費用說明（選填）", placeholder=FEE_HINTS[fee_type], key=f"feenote-{n}")
+        contact = st.text_input("發起人聯絡方式", placeholder="例如：IG @celine_cooks 或 LINE ID", key=f"contact-{n}")
+        note = st.text_area("備註（選填）", placeholder="例如：會準備電鍋，歡迎自帶飲料", key=f"note-{n}")
+        sent = st.button("發起聚會", type="primary", key=f"send-{n}")
 
     if sent:
         if not (title and host and country and city and place and contact):
-            st.warning("聚會名稱、暱稱、國家、城市、地點、聯絡方式都要填喔")
+            st.warning("聚會名稱、發起人暱稱、國家、城市、地點、聯絡方式都要填喔")
         else:
             try:
                 save_meetup(
